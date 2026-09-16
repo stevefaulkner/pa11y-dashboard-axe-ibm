@@ -1,3 +1,13 @@
+/*
+ * Development-only test harness for pa11y-runner-ibm.
+ *
+ * `jsdom` and `accessibility-checker-engine` are dependencies of this package
+ * rather than of the host application, so they are not resolvable from the
+ * repository root where lint runs. `__pa11y` is Pa11y's own browser-side global
+ * and its name is fixed by Pa11y, not chosen here.
+ */
+/* eslint-disable n/no-missing-require, no-underscore-dangle */
+
 // Reproduces what Pa11y does inside Chromium: build window.__pa11y from Pa11y's
 // own lib/runner.js, inject the engine, register the stringified runner exactly
 // as loadRunnerScript does, then call window.__pa11y.run().
@@ -15,7 +25,9 @@ const PA11Y_VERSION = require(`${PA11Y_DIR}/package.json`).version;
 // version, so assert compatibility the same way Pa11y itself does.
 const semver = require('semver');
 if (!semver.satisfies(PA11Y_VERSION, runner.supports)) {
-	console.error(`INCOMPATIBLE: runner supports "${runner.supports}" but pa11y is ${PA11Y_VERSION}`);
+	console.error(
+		`INCOMPATIBLE: runner supports "${runner.supports}", pa11y is ${PA11Y_VERSION}`
+	);
 	process.exit(1);
 }
 console.log(`--- pa11y ${PA11Y_VERSION}: runner declares compatibility ---`);
@@ -29,7 +41,8 @@ const html = `<!DOCTYPE html><html><head><title>Test page</title></head><body>
 <div onclick="x()">clickable div</div>
 </body></html>`;
 
-const dom = new JSDOM(html, {pretendToBeVisual: true, runScripts: 'outside-only'});
+const dom = new JSDOM(html, {pretendToBeVisual: true,
+	runScripts: 'outside-only'});
 const {window} = dom;
 
 // The engine reaches for a handful of globals directly.
@@ -40,8 +53,13 @@ for (const key of ['Node', 'NodeFilter', 'Element', 'HTMLElement', 'XPathResult'
 	}
 }
 try {
-	Object.defineProperty(global, 'navigator', {value: window.navigator, configurable: true});
-} catch (error) { /* node 22 exposes a getter-only navigator; harmless */ }
+	Object.defineProperty(global, 'navigator', {
+		value: window.navigator,
+		configurable: true
+	});
+} catch {
+	// Node 22 exposes a getter-only navigator; harmless here.
+}
 global.window = window;
 global.document = window.document;
 global.getComputedStyle = window.getComputedStyle.bind(window);
@@ -74,7 +92,7 @@ vm.runInContext(stringified, dom.getInternalVMContext());
 		wait: 0
 	});
 
-	const issues = results.issues;
+	const {issues} = results;
 	console.log(`page: ${results.documentTitle}`);
 	console.log(`issues returned: ${issues.length}`);
 
@@ -102,26 +120,44 @@ vm.runInContext(stringified, dom.getInternalVMContext());
 
 	// Policy override via the rules channel.
 	const wcag = await window.__pa11y.run({
-		pa11yVersion: PA11Y_VERSION, hideElements: null, ignore: [],
-		levelCapWhenNeedsReview: 'error', rootElement: null,
-		rules: ['policy:WCAG_2_1'], runners: ['ibm'], standard: 'WCAG2AA', wait: 0
+		pa11yVersion: PA11Y_VERSION,
+		hideElements: null,
+		ignore: [],
+		levelCapWhenNeedsReview: 'error',
+		rootElement: null,
+		rules: ['policy:WCAG_2_1'],
+		runners: ['ibm'],
+		standard: 'WCAG2AA',
+		wait: 0
 	});
 	console.log(`\npolicy:WCAG_2_1 -> ${wcag.issues.length} issues (default gave ${issues.length})`);
 
 	// An unknown policy must fall back rather than throw.
 	const bogus = await window.__pa11y.run({
-		pa11yVersion: PA11Y_VERSION, hideElements: null, ignore: [],
-		levelCapWhenNeedsReview: 'error', rootElement: null,
-		rules: ['policy:NOT_A_REAL_POLICY'], runners: ['ibm'], standard: 'WCAG2AA', wait: 0
+		pa11yVersion: PA11Y_VERSION,
+		hideElements: null,
+		ignore: [],
+		levelCapWhenNeedsReview: 'error',
+		rootElement: null,
+		rules: ['policy:NOT_A_REAL_POLICY'],
+		runners: ['ibm'],
+		standard: 'WCAG2AA',
+		wait: 0
 	});
 	console.log(`bogus policy -> ${bogus.issues.length} issues (fell back, did not throw)`);
 
 	// The ignore list must filter by rule id.
 	const firstCode = issues[0].code;
 	const ignored = await window.__pa11y.run({
-		pa11yVersion: PA11Y_VERSION, hideElements: null, ignore: [firstCode.toLowerCase()],
-		levelCapWhenNeedsReview: 'error', rootElement: null,
-		rules: [], runners: ['ibm'], standard: 'WCAG2AA', wait: 0
+		pa11yVersion: PA11Y_VERSION,
+		hideElements: null,
+		ignore: [firstCode.toLowerCase()],
+		levelCapWhenNeedsReview: 'error',
+		rootElement: null,
+		rules: [],
+		runners: ['ibm'],
+		standard: 'WCAG2AA',
+		wait: 0
 	});
 	console.log(`ignoring "${firstCode}" -> ${ignored.issues.length} issues, code absent: ${!ignored.issues.some(i => i.code === firstCode)}`);
 })().catch(error => {
