@@ -4,6 +4,11 @@
 // licence of Pa11y's own bundled runners.
 'use strict';
 
+/*
+ * Accessibility-checker-engine is a dependency of this package, not of the host
+ * application, so it is not resolvable from the repository root where lint runs.
+ */
+/* eslint-disable-next-line n/no-missing-require */
 const aceScriptPath = require.resolve('accessibility-checker-engine/ace.js');
 
 /**
@@ -38,7 +43,7 @@ const run = async options => {
 	const HELP_BASE_URL = 'https://able.ibm.com/rules/archives/latest/doc/en-US/';
 
 	const buildHelpUrl = result => {
-		const base = HELP_BASE_URL + result.ruleId + '.html';
+		const base = `${HELP_BASE_URL + result.ruleId}.html`;
 		try {
 			const fragment = encodeURIComponent(JSON.stringify({
 				message: result.message,
@@ -47,8 +52,8 @@ const run = async options => {
 				reasonId: result.reasonId,
 				ruleId: result.ruleId
 			}));
-			return base + '#' + fragment;
-		} catch (error) {
+			return `${base}#${fragment}`;
+		} catch {
 			return base;
 		}
 	};
@@ -130,7 +135,7 @@ const run = async options => {
 	 * @returns {Node|null} The element to attribute the issue to.
 	 */
 	const resolveElement = result => {
-		const node = result.node;
+		const {node} = result;
 		if (node && node.nodeType === 1) {
 			return node;
 		}
@@ -153,13 +158,13 @@ const run = async options => {
 				return window.document.documentElement;
 			}
 			return found;
-		} catch (error) {
+		} catch {
 			return null;
 		}
 	};
 
 	const getChecker = () => {
-		const ace = (window || global).ace;
+		const {ace} = (window || global);
 		if (!ace || typeof ace.Checker !== 'function') {
 			throw new Error(
 				'The IBM Equal Access engine (ace) was not found on the page. ' +
@@ -212,7 +217,7 @@ const run = async options => {
 					xpath: result.path && result.path.dom,
 					ariaPath: result.path && result.path.aria,
 					helpUrl: buildHelpUrl(result),
-					ruleUrl: HELP_BASE_URL + result.ruleId + '.html'
+					ruleUrl: `${HELP_BASE_URL + result.ruleId}.html`
 				}
 			};
 		});
