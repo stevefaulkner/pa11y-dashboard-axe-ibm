@@ -56,7 +56,8 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 		<div class="col-md-12 col-sm-12 clearfix">
 			<div class="well">
 				<h2 class="crunch-top h3">View results in browser</h2>
-				<p class="crunch-bottom">Pa11y uses HTML_CodeSniffer to find accessibility issues. <a href="http://squizlabs.github.io/HTML_CodeSniffer/">Use their bookmarklet</a> to view results on the page you are testing.</p>
+				<p>Issues tagged <code class="code">axe</code> come from axe-core. Install the <a href="https://www.deque.com/axe/devtools/">axe DevTools browser extension</a> to reproduce them on the page you are testing.</p>
+				<p class="crunch-bottom">Issues tagged <code class="code">ibm</code> come from IBM Equal Access. Use the <a href="https://www.ibm.com/able/toolkit/tools">IBM Equal Access Accessibility Checker extension</a> for those.</p>
 			</div>
 	    </div>
 	</div>
@@ -97,6 +98,9 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 								<div class="col-md-9 col-sm-9 col-xs-8">
 									<span class="rule-name">{{code}}&ensp;
 										<span class="badge" title="{{count}} selector(s)" data-toggle="tooltip" data-role="rule-tooltip">{{count}}</span>
+										<span class="label label-default" title="Found by the {{runner}} runner">{{runner}}</span>
+										{{#if impact}}<span class="label label-info" title="axe impact level">{{impact}}</span>{{/if}}
+										{{#if needsFurtherReview}}<span class="label label-warning" title="axe could not decide automatically; check this by hand">needs review</span>{{/if}}
 									</span>
 								</div>
 								<div class="col-md-3 col-sm-3 col-xs-4 task-actions">
@@ -114,6 +118,7 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 
 						<div class="panel-body">
 							<span class="text">{{message}}</span>
+							{{#if description}}<p class="text text-muted crunch-bottom">{{description}}</p>{{/if}}
 							<span class="btn btn-xs btn-link link btn-details" data-role="details-collapse" data-toggle="collapse" data-target="#error-index-{{@index}}" aria-expanded="false" aria-controls="error-index-{{@index}}">details</span>
 
 							<div class="task-details collapse" id="error-index-{{@index}}">
@@ -163,6 +168,9 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 								<div class="col-md-9 col-sm-9 col-xs-8">
 									<span class="rule-name">{{code}}&ensp;
 										<span class="badge" title="{{count}} selector(s)" data-toggle="tooltip" data-role="rule-tooltip">{{count}}</span>
+										<span class="label label-default" title="Found by the {{runner}} runner">{{runner}}</span>
+										{{#if impact}}<span class="label label-info" title="axe impact level">{{impact}}</span>{{/if}}
+										{{#if needsFurtherReview}}<span class="label label-warning" title="axe could not decide automatically; check this by hand">needs review</span>{{/if}}
 									</span>
 								</div>
 								<div class="col-md-3 col-sm-3 col-xs-4 task-actions">
@@ -180,6 +188,7 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 
 						<div class="panel-body">
 							<span class="text">{{message}}</span>
+							{{#if description}}<p class="text text-muted crunch-bottom">{{description}}</p>{{/if}}
 							<span class="btn btn-xs btn-link link btn-details" data-role="details-collapse" data-toggle="collapse" data-target="#warning-index-{{@index}}" aria-expanded="false" aria-controls="warning-index-{{@index}}">details</span>
 
 							<div class="task-details collapse" id="warning-index-{{@index}}">
@@ -229,6 +238,9 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 								<div class="col-md-9 col-sm-9 col-xs-8">
 									<span class="rule-name">{{code}}&ensp;
 										<span class="badge" title="{{count}} selector(s)" data-toggle="tooltip" data-role="rule-tooltip">{{count}}</span>
+										<span class="label label-default" title="Found by the {{runner}} runner">{{runner}}</span>
+										{{#if impact}}<span class="label label-info" title="axe impact level">{{impact}}</span>{{/if}}
+										{{#if needsFurtherReview}}<span class="label label-warning" title="axe could not decide automatically; check this by hand">needs review</span>{{/if}}
 									</span>
 								</div>
 								<div class="col-md-3 col-sm-3 col-xs-4 task-actions">
@@ -246,6 +258,7 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 
 						<div class="panel-body">
 							<span class="text">{{message}}</span>
+							{{#if description}}<p class="text text-muted crunch-bottom">{{description}}</p>{{/if}}
 							<span class="btn btn-xs btn-link link btn-details" data-role="details-collapse" data-toggle="collapse" data-target="#notice-index-{{@index}}" aria-expanded="false" aria-controls="notice-index-{{@index}}">details</span>
 
 							<div class="task-details collapse" id="notice-index-{{@index}}">

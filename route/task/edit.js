@@ -57,6 +57,8 @@ module.exports = function edit(app) {
 			const originalHeaders = request.body.headers;
 
 			request.body.ignore = request.body.ignore || [];
+			request.body.runners = normaliseRunners(request.body.runners);
+			request.body.ibmPolicy = request.body.ibmPolicy || undefined;
 			request.body.timeout = request.body.timeout || undefined;
 			request.body.wait = request.body.wait || undefined;
 
@@ -114,3 +116,12 @@ module.exports = function edit(app) {
 		});
 	});
 };
+
+// Checkbox groups arrive as a string when one box is ticked and an array when
+// several are. Normalise to an array, falling back to axe-core so that a task
+// can never be saved with an empty runner list.
+function normaliseRunners(runners) {
+	const list = (Array.isArray(runners) ? runners : [runners])
+		.filter(runner => ['axe', 'ibm'].includes(runner));
+	return list.length ? list : ['axe'];
+}

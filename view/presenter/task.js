@@ -17,6 +17,14 @@
 const presentIgnoreRules = require('./ignore');
 const presentResult = require('./result');
 
+const IBM_POLICIES = [
+	'IBM_Accessibility',
+	'IBM_Accessibility_next',
+	'WCAG_2_2',
+	'WCAG_2_1',
+	'WCAG_2_0'
+];
+
 module.exports = presentTask;
 
 function presentTask(task) {
@@ -32,6 +40,23 @@ function presentTask(task) {
 
 	// Enhance the ignored rules
 	task.ignore = presentIgnoreRules(task.ignore);
+
+	// Expose the runner list as a lookup so templates can tick the right boxes
+	const runners = (Array.isArray(task.runners) && task.runners.length ?
+		task.runners :
+		['axe']);
+	task.runners = runners;
+	task.runnersInclude = {
+		axe: runners.includes('axe'),
+		ibm: runners.includes('ibm')
+	};
+
+	// Same again for the IBM ruleset dropdown
+	task.ibmPolicy = task.ibmPolicy || 'IBM_Accessibility';
+	task.ibmPolicySelected = {};
+	for (const policy of IBM_POLICIES) {
+		task.ibmPolicySelected[policy] = (task.ibmPolicy === policy);
+	}
 
 	// Change headers to a string format
 	if (task.headers && typeof task.headers === 'object') {

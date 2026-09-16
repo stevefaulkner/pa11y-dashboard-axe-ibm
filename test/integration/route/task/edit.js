@@ -104,10 +104,18 @@ describe('GET /<task-id>/edit', function() {
 			assert.isDefined(field);
 		});
 
-		it('should have "ignore" fields', function() {
-			const fields = this.form.find('input[name="ignore[]"]');
+		it('should have "runners" fields', function() {
+			const fields = this.form.find('input[name="runners[]"]');
 			assert.isDefined(fields);
-			assert.notStrictEqual(fields.length, 0);
+			assert.strictEqual(fields.length, 2);
+			const values = fields.map((index, field) => field.attribs.value).get();
+			assert.deepEqual(values, ['axe', 'ibm']);
+		});
+
+		it('should have an "ibmPolicy" field', function() {
+			const field = this.form.find('select[name=ibmPolicy]').eq(0);
+			assert.isDefined(field);
+			assert.greaterThanOrEqual(field.find('option').length, 1);
 		});
 	});
 });

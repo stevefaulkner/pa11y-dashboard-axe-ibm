@@ -67,6 +67,15 @@ module.exports = function route(app) {
 	});
 };
 
+// Checkbox groups arrive as a string when one box is ticked and an array when
+// several are. Normalise to an array, falling back to axe-core so that a task
+// is never created with an empty runner list.
+function parseRunners(runners) {
+	const list = (Array.isArray(runners) ? runners : [runners])
+		.filter(runner => ['axe', 'ibm'].includes(runner));
+	return list.length ? list : ['axe'];
+}
+
 function parseActions(actions) {
 	if (actions) {
 		return actions.split(/[\r\n]+/)
@@ -85,6 +94,8 @@ function createNewTask({body}, actions, headers) {
 		name: body.name,
 		url: body.url,
 		standard: body.standard,
+		runners: parseRunners(body.runners),
+		ibmPolicy: body.ibmPolicy || undefined,
 		ignore: body.ignore || [],
 		timeout: body.timeout || undefined,
 		wait: body.wait || undefined,

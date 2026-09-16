@@ -48,6 +48,43 @@ function presentResult(result) {
 					selector: plural.selector,
 					context: plural.context
 				}));
+				groupMessage.runner = groupMessage.runner || 'htmlcs';
+
+				if (groupMessage.runner === 'ibm') {
+					// The IBM engine reports a rule id, a severity pair and a link
+					// into its own rule documentation.
+					const ibmExtras = groupMessage.runnerExtras || {};
+					groupMessage.impact = ibmExtras.level || null;
+					groupMessage.description = ibmExtras.description || null;
+					groupMessage.needsFurtherReview = Boolean(ibmExtras.needsFurtherReview);
+					groupMessage.solutions = ibmExtras.helpUrl ?
+						[{
+							title: `How to fix "${groupMessage.code}" (IBM Accessibility)`,
+							url: ibmExtras.helpUrl
+						}] :
+						[];
+					return groupMessage;
+				}
+
+				if (groupMessage.runner === 'axe') {
+					// axe reports a flat rule id, a plain-English description and
+					// a link to the Deque University page for the rule.
+					const extras = groupMessage.runnerExtras || {};
+					groupMessage.impact = extras.impact || null;
+					groupMessage.description = extras.description || null;
+					groupMessage.needsFurtherReview = Boolean(extras.needsFurtherReview);
+					// axe's message repeats the help URL inline; we render it as a
+					// proper link below, so prefer the bare help text.
+					groupMessage.message = extras.help || groupMessage.message;
+					groupMessage.solutions = extras.helpUrl ?
+						[{
+							title: `How to fix "${groupMessage.code}" (Deque University)`,
+							url: extras.helpUrl
+						}] :
+						[];
+					return groupMessage;
+				}
+
 				// Map standard to techniques
 				const data = groupMessage.code.split('.');
 				data.splice(0, 4);

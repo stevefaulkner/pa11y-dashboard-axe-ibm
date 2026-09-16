@@ -67,12 +67,47 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 	<div class="form-group clearfix">
 		<div class="row">
 			<div class="col-md-4 col-sm-4 col-xs-6">
-				<label class="control-label" for="new-task-standard">Standard</label>
+				<label class="control-label" for="new-task-standard">axe standard</label>
 				<select data-role="new-task-select" class="form-control" id="new-task-standard" name="standard" disabled>
 					{{#standards}}
 						<option {{#selected}}selected{{/selected}}>{{title}}</option>
 					{{/standards}}
 				</select>
+			</div>
+		</div>
+	</div>
+
+	<div class="form-group clearfix">
+		<div class="row">
+			<div class="col-md-6 col-sm-6 col-xs-12">
+				<p class="control-label"><b>Test runners</b></p>
+				<ul class="list-unstyled">
+					<li>
+						<input class="pull-left" id="edit-task-runner-axe" type="checkbox" name="runners[]" value="axe" {{#task.runnersInclude.axe}}checked{{/task.runnersInclude.axe}}/>
+						<label for="edit-task-runner-axe" class="checkbox">axe-core (Deque)</label>
+					</li>
+					<li>
+						<input class="pull-left" id="edit-task-runner-ibm" type="checkbox" name="runners[]" value="ibm" {{#task.runnersInclude.ibm}}checked{{/task.runnersInclude.ibm}}/>
+						<label for="edit-task-runner-ibm" class="checkbox">IBM Equal Access</label>
+					</li>
+				</ul>
+				<p class="help-block">At least one runner is required. If none is ticked, axe-core is used.</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="form-group clearfix">
+		<div class="row">
+			<div class="col-md-4 col-sm-4 col-xs-6">
+				<label class="control-label" for="edit-task-ibm-policy">IBM ruleset</label>
+				<select class="form-control" id="edit-task-ibm-policy" name="ibmPolicy">
+					<option value="IBM_Accessibility" {{#task.ibmPolicySelected.IBM_Accessibility}}selected{{/task.ibmPolicySelected.IBM_Accessibility}}>IBM_Accessibility</option>
+					<option value="IBM_Accessibility_next" {{#task.ibmPolicySelected.IBM_Accessibility_next}}selected{{/task.ibmPolicySelected.IBM_Accessibility_next}}>IBM_Accessibility_next</option>
+					<option value="WCAG_2_2" {{#task.ibmPolicySelected.WCAG_2_2}}selected{{/task.ibmPolicySelected.WCAG_2_2}}>WCAG_2_2</option>
+					<option value="WCAG_2_1" {{#task.ibmPolicySelected.WCAG_2_1}}selected{{/task.ibmPolicySelected.WCAG_2_1}}>WCAG_2_1</option>
+					<option value="WCAG_2_0" {{#task.ibmPolicySelected.WCAG_2_0}}selected{{/task.ibmPolicySelected.WCAG_2_0}}>WCAG_2_0</option>
+				</select>
+				<p class="help-block">Only applies when the IBM Equal Access runner is enabled.</p>
 			</div>
 		</div>
 	</div>
@@ -144,26 +179,6 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 				<input class="form-control" id="new-task-hide-elements" type="text" name="hideElements" value="{{task.hideElements}}" placeholder=".advert, #modal, div[aria-role=presentation]"/> <em>(CSS selector)</em>
 			</div>
 		</div>
-	</div>
-
-	<p class="control-label"><b>Ignore these rules</b> (<a target="_blank" href="https://github.com/pa11y/pa11y/wiki/HTML-CodeSniffer-Rules">full list of rules here</a>) <a href="#submitEditBtn" id="skipRules">Skip list of rules</a></p>
-
-	<div class="standards-lists">
-		{{#standards}}
-			<div data-role="standards-list" data-attr="{{title}}" class="form-group">
-				<p class="control-label rules-list-title ruled"><b>{{title}} Rules</b></p>
-				<ul class="list-unstyled">
-					{{#rules}}
-						<li>
-							<input class="pull-left" id="{{name}}" type="checkbox" name="ignore[]" value="{{name}}" {{#ignored}}checked{{/ignored}}/>
-							<label for="{{name}}" title="{{description}}" data-role="rule-tooltip" class="checkbox">
-								{{name}}
-							</label>
-						</li>
-					{{/rules}}
-				</ul>
-			</div>
-		{{/standards}}
 	</div>
 
 	<button type="submit" id="submitEditBtn" class="btn btn-success">Save changes <span class="glyphicon glyphicon-save"></span></button>
