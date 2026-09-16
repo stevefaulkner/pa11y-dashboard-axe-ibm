@@ -2,6 +2,11 @@
 
 Pa11y Dashboard is a web interface to the [Pa11y][pa11y] accessibility reporter, allowing you to focus on *fixing* issues rather than hunting them down.
 
+This fork replaces HTML CodeSniffer with two engines that can be selected per URL:
+[axe-core](https://github.com/dequelabs/axe-core) and
+[IBM Equal Access](https://github.com/IBMa/equal-access). See [`RUNNERS.md`](RUNNERS.md)
+for what changed, how to set it up, and the known rough edges.
+
 ![Version][shield-version]
 [![Node.js version support][shield-node]][info-node]
 [![Build status][shield-build]][info-build]
@@ -238,6 +243,23 @@ The boot configurations for Pa11y Dashboard are as follows. Look at the sample J
 #### `webservice`
 
 This can either be an object containing [Pa11y Webservice configurations][pa11y-webservice-config], or a string which is the base URL of a Pa11y Webservice instance you are running separately. If using environment variables, prefix the webservice vars with `WEBSERVICE_`.
+
+#### `webservice.defaultRunners`
+
+*(array or string)* The test runners used by tasks that have no runner of their own
+saved, which is every task created before runner selection existed. Valid values are
+`axe` (axe-core) and `ibm` (IBM Equal Access). Defaults to `["axe"]`. Set via a config
+file or the `RUNNERS` environment variable as a comma-separated list:
+
+```
+RUNNERS=axe,ibm node index.js
+```
+
+Unrecognised runner names are discarded rather than passed to Pa11y, because Pa11y
+throws when it cannot load a runner and that would fail every scheduled task.
+
+Per-task runner selection in the "Add URL" and "Edit URL" forms always takes
+precedence over this setting.
 
 #### `chromeLaunchConfig`
 

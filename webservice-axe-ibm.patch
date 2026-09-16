@@ -1,0 +1,148 @@
+diff --git a/config.js b/config.js
+index 318c1e9..dbb997f 100644
+--- a/config.js
++++ b/config.js
+@@ -26,7 +26,8 @@ if (fs.existsSync(jsonPath)) {
+ 		port: Number(env('PORT', jsonConfig.port)),
+ 		cron: env('CRON', jsonConfig.cron),
+ 		chromeLaunchConfig: jsonConfig.chromeLaunchConfig || {},
+-		numWorkers: jsonConfig.numWorkers || 2
++		numWorkers: jsonConfig.numWorkers || 2,
++		defaultRunners: parseRunners(env('RUNNERS', jsonConfig.defaultRunners))
+ 	};
+ } else {
+ 	module.exports = {
+@@ -35,7 +36,8 @@ if (fs.existsSync(jsonPath)) {
+ 		port: Number(env('PORT', '3000')),
+ 		cron: env('CRON', false),
+ 		chromeLaunchConfig: {},
+-		numWorkers: Number(env('NUM_WORKERS', '2'))
++		numWorkers: Number(env('NUM_WORKERS', '2')),
++		defaultRunners: parseRunners(env('RUNNERS', false))
+ 	};
+ }
+ 
+@@ -43,3 +45,25 @@ function env(name, defaultValue) {
+ 	const value = process.env[name];
+ 	return (typeof value === 'string' ? value : defaultValue);
+ }
++
++// Normalises the runner configuration into an array of runner names.
++// Accepts a comma-separated string (from the RUNNERS environment variable),
++// an array (from a JSON config file), or a falsy value. Unknown names are
++// dropped rather than passed on, because Pa11y throws when it cannot load a
++// runner and that would fail every scheduled task.
++function parseRunners(value) {
++	// Declared inside the function: this file calls parseRunners during module
++	// initialisation, before a file-scoped const would be initialised.
++	const validRunners = ['axe', 'ibm'];
++	let runners = value;
++	if (typeof runners === 'string') {
++		runners = runners.split(',');
++	}
++	if (!Array.isArray(runners)) {
++		return ['axe'];
++	}
++	runners = runners
++		.map(runner => String(runner).trim())
++		.filter(runner => validRunners.includes(runner));
++	return runners.length ? runners : ['axe'];
++}
+diff --git a/model/task.js b/model/task.js
+index 8849b78..a0d725e 100644
+--- a/model/task.js
++++ b/model/task.js
+@@ -99,6 +99,12 @@ module.exports = function(app, callback) {
+ 					username: edits.username,
+ 					password: edits.password
+ 				};
++				if (edits.runners) {
++					taskEdits.runners = edits.runners;
++				}
++				if (edits.ibmPolicy) {
++					taskEdits.ibmPolicy = edits.ibmPolicy;
++				}
+ 				if (edits.ignore) {
+ 					taskEdits.ignore = edits.ignore;
+ 				}
+@@ -175,7 +181,17 @@ module.exports = function(app, callback) {
+ 
+ 			runById(id) {
+ 				return model.getById(id).then(async task => {
++					// Pa11y forwards only a fixed allowlist of options into the page,
++					// so pa11y-runner-ibm reads its guideline from `rules` behind a
++					// `policy:` prefix. Task configuration is translated here so
++					// that the convention stays an implementation detail.
++					const rules = (task.runners.includes('ibm') && task.ibmPolicy ?
++						[`policy:${task.ibmPolicy}`] :
++						[]);
++
+ 					const pa11yOptions = {
++						runners: task.runners,
++						rules,
+ 						standard: task.standard,
+ 						includeWarnings: true,
+ 						includeNotices: true,
+@@ -231,6 +247,10 @@ module.exports = function(app, callback) {
+ 					timeout: (task.timeout ? parseInt(task.timeout, 10) : 30000),
+ 					wait: (task.wait ? parseInt(task.wait, 10) : 0),
+ 					standard: task.standard,
++					runners: (Array.isArray(task.runners) && task.runners.length ?
++						task.runners :
++						app.config.defaultRunners),
++					ibmPolicy: task.ibmPolicy || 'IBM_Accessibility',
+ 					ignore: task.ignore || [],
+ 					actions: task.actions || []
+ 				};
+diff --git a/package.json b/package.json
+index 2a2a1bb..74d2447 100644
+--- a/package.json
++++ b/package.json
+@@ -30,7 +30,8 @@
+     "kleur": "~4.1.5",
+     "lodash.groupby": "~4.6.0",
+     "mongodb": "~3.7.3",
+-    "pa11y": "^9.1.1"
++    "pa11y": "^9.1.1",
++    "pa11y-runner-ibm": "file:../pa11y-dashboard/vendor/pa11y-runner-ibm"
+   },
+   "devDependencies": {
+     "eslint": "^9.39.1",
+diff --git a/route/task.js b/route/task.js
+index 02f84a3..71140ae 100644
+--- a/route/task.js
++++ b/route/task.js
+@@ -84,6 +84,14 @@ module.exports = function({model, server}) {
+ 					name: Joi.string().required(),
+ 					timeout: Joi.number().integer(),
+ 					wait: Joi.number().integer(),
++					runners: Joi.array().items(Joi.string().valid('axe', 'ibm')).min(1),
++					ibmPolicy: Joi.string().valid(
++						'IBM_Accessibility',
++						'IBM_Accessibility_next',
++						'WCAG_2_2',
++						'WCAG_2_1',
++						'WCAG_2_0'
++					),
+ 					ignore: Joi.array(),
+ 					actions: Joi.array().items(Joi.string()),
+ 					comment: Joi.string(),
+diff --git a/route/tasks.js b/route/tasks.js
+index b0b071a..e046bee 100644
+--- a/route/tasks.js
++++ b/route/tasks.js
+@@ -97,6 +97,14 @@ module.exports = function(app) {
+ 						'WCAG2AA',
+ 						'WCAG2AAA'
+ 					),
++					runners: Joi.array().items(Joi.string().valid('axe', 'ibm')).min(1),
++					ibmPolicy: Joi.string().valid(
++						'IBM_Accessibility',
++						'IBM_Accessibility_next',
++						'WCAG_2_2',
++						'WCAG_2_1',
++						'WCAG_2_0'
++					),
+ 					ignore: Joi.array(),
+ 					actions: Joi.array().items(Joi.string()),
+ 					hideElements: Joi.string().allow(''),
