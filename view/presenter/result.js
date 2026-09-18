@@ -15,6 +15,7 @@
 'use strict';
 
 const ruleLinks = require('../../model/rule-links');
+const {getDefaultSolutions} = require('../../data/rule-catalogue');
 
 const groupBy = require('lodash.groupby');
 const keys = require('lodash.keys');
@@ -54,19 +55,18 @@ function presentResult(result) {
 
 				// A customised guidance link replaces the engine's own, for both
 				// runners. Applied here so every results view picks it up.
+				// An override replaces the whole default list with a single link,
+				// rather than rewriting each entry, which would otherwise produce
+				// several identical links for a rule with more than one default.
 				const applyOverride = solutions => {
 					const override = ruleLinks.getOverride(groupMessage.runner, groupMessage.code);
-					if (override && solutions.length) {
-						return solutions.map(solution => ({...solution,
-							url: override}));
+					if (!override) {
+						return solutions;
 					}
-					if (override) {
-						return [{
-							title: `Guidance for "${groupMessage.code}"`,
-							url: override
-						}];
-					}
-					return solutions;
+					return [{
+						title: `Guidance for "${groupMessage.code}"`,
+						url: override
+					}];
 				};
 
 				if (groupMessage.runner === 'ibm') {
@@ -76,12 +76,11 @@ function presentResult(result) {
 					groupMessage.impact = ibmExtras.level || null;
 					groupMessage.description = ibmExtras.description || null;
 					groupMessage.needsFurtherReview = Boolean(ibmExtras.needsFurtherReview);
-					groupMessage.solutions = applyOverride(ibmExtras.helpUrl ?
-						[{
-							title: `How to fix "${groupMessage.code}" (IBM Accessibility)`,
-							url: ibmExtras.helpUrl
-						}] :
-						[]);
+					groupMessage.solutions = applyOverride(getDefaultSolutions(
+						'ibm',
+						groupMessage.code,
+						ibmExtras.helpUrl
+					));
 					return groupMessage;
 				}
 
@@ -95,12 +94,11 @@ function presentResult(result) {
 					// Axe's message repeats the help URL inline; we render it as a
 					// proper link below, so prefer the bare help text.
 					groupMessage.message = extras.help || groupMessage.message;
-					groupMessage.solutions = applyOverride(extras.helpUrl ?
-						[{
-							title: `How to fix "${groupMessage.code}" (Deque University)`,
-							url: extras.helpUrl
-						}] :
-						[]);
+					groupMessage.solutions = applyOverride(getDefaultSolutions(
+						'axe',
+						groupMessage.code,
+						extras.helpUrl
+					));
 					return groupMessage;
 				}
 

@@ -50,8 +50,22 @@ written here.
 
 ## Customising guidance links
 
-Results pages link to each engine's own documentation — Deque University for axe,
-`able.ibm.com` for IBM. The **Guidance links** page, at `/rule-links` and linked from
+Results pages link to the W3C's **Understanding WCAG 2.2** document for each success
+criterion a rule maps to, followed by the engine's own rule page as a secondary
+reference. 230 of the 266 rules map to a criterion; the remainder — axe's
+best-practice rules and IBM rules with no WCAG requirement — show only the engine
+link, since there is no W3C page to point at.
+
+The mapping is derived, not hardcoded. axe encodes criteria in its rule tags
+(`wcag111` is 1.1.1, `wcag1410` is 1.4.10) and the IBM engine lists them in a WCAG
+Requirements column. Criterion numbers are resolved to document slugs through
+`data/wcag-sc.json`, generated from the guidelines source in `w3c/wcag`, so the URLs
+match the published documents. Note that Understanding URLs carry no file extension.
+
+Technique-level links (`https://www.w3.org/WAI/WCAG22/Techniques/`) are not assigned
+automatically, because neither engine reports which technique applies. Each
+Understanding page links its own techniques, and you can point a rule straight at a
+technique using the override form. The **Guidance links** page, at `/rule-links` and linked from
 the header, lists every rule both engines can report (104 axe, 162 IBM at the versions
 pinned here) with its default link and a field to replace it. Leave a field blank to
 keep the default. Changes take effect immediately on results pages, including for

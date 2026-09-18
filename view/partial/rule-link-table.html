@@ -21,7 +21,10 @@ the Free Software Foundation, either version 3 of the License, or
 					<th scope="row">
 						<code class="code">{{code}}</code>
 						{{#if isOverridden}}<span class="label label-info">customised</span>{{/if}}
-						<span class="help-block">{{description}}{{#if wcag}} (WCAG {{wcag}}){{/if}}</span>
+						<span class="help-block">{{description}}</span>
+						{{#each references}}
+							<span class="label label-default">{{number}} {{title}}</span>
+						{{/each}}
 					</th>
 					<td>
 						<a href="{{defaultUrl}}" rel="noreferrer noopener">{{defaultUrl}}</a>

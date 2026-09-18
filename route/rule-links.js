@@ -23,6 +23,7 @@ function presentCatalogue(overrides) {
 			runner: rule.runner,
 			code: rule.code,
 			description: rule.description,
+			references: rule.references || [],
 			wcag: rule.wcag || '',
 			defaultUrl: rule.defaultUrl,
 			override,
