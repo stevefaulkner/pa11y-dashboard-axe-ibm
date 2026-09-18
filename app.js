@@ -147,6 +147,7 @@ function loadRoutes(app, config) {
 	require('./route/result/download')(app);
 
 	if (!config.readonly) {
+		require('./route/rule-links')(app);
 		require('./route/new')(app);
 		require('./route/task/delete')(app);
 		require('./route/task/run')(app);

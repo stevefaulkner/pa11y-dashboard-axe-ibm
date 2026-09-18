@@ -14,6 +14,8 @@
 // along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 'use strict';
 
+const ruleLinks = require('../../model/rule-links');
+
 const groupBy = require('lodash.groupby');
 const keys = require('lodash.keys');
 const presentIgnoreRules = require('./ignore');
@@ -50,6 +52,23 @@ function presentResult(result) {
 				}));
 				groupMessage.runner = groupMessage.runner || 'htmlcs';
 
+				// A customised guidance link replaces the engine's own, for both
+				// runners. Applied here so every results view picks it up.
+				const applyOverride = solutions => {
+					const override = ruleLinks.getOverride(groupMessage.runner, groupMessage.code);
+					if (override && solutions.length) {
+						return solutions.map(solution => ({...solution,
+							url: override}));
+					}
+					if (override) {
+						return [{
+							title: `Guidance for "${groupMessage.code}"`,
+							url: override
+						}];
+					}
+					return solutions;
+				};
+
 				if (groupMessage.runner === 'ibm') {
 					// The IBM engine reports a rule id, a severity pair and a link
 					// into its own rule documentation.
@@ -57,31 +76,31 @@ function presentResult(result) {
 					groupMessage.impact = ibmExtras.level || null;
 					groupMessage.description = ibmExtras.description || null;
 					groupMessage.needsFurtherReview = Boolean(ibmExtras.needsFurtherReview);
-					groupMessage.solutions = ibmExtras.helpUrl ?
+					groupMessage.solutions = applyOverride(ibmExtras.helpUrl ?
 						[{
 							title: `How to fix "${groupMessage.code}" (IBM Accessibility)`,
 							url: ibmExtras.helpUrl
 						}] :
-						[];
+						[]);
 					return groupMessage;
 				}
 
 				if (groupMessage.runner === 'axe') {
-					// axe reports a flat rule id, a plain-English description and
+					// Axe reports a flat rule id, a plain-English description and
 					// a link to the Deque University page for the rule.
 					const extras = groupMessage.runnerExtras || {};
 					groupMessage.impact = extras.impact || null;
 					groupMessage.description = extras.description || null;
 					groupMessage.needsFurtherReview = Boolean(extras.needsFurtherReview);
-					// axe's message repeats the help URL inline; we render it as a
+					// Axe's message repeats the help URL inline; we render it as a
 					// proper link below, so prefer the bare help text.
 					groupMessage.message = extras.help || groupMessage.message;
-					groupMessage.solutions = extras.helpUrl ?
+					groupMessage.solutions = applyOverride(extras.helpUrl ?
 						[{
 							title: `How to fix "${groupMessage.code}" (Deque University)`,
 							url: extras.helpUrl
 						}] :
-						[];
+						[]);
 					return groupMessage;
 				}
 
@@ -98,6 +117,7 @@ function presentResult(result) {
 					}
 					return prev;
 				}, []);
+				groupMessage.solutions = applyOverride(groupMessage.solutions);
 				return groupMessage;
 			})
 				.sort((currentItem, nextItem) => {

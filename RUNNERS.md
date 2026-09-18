@@ -48,6 +48,30 @@ written here.
 - A `defaultRunners` config, from `RUNNERS` or a JSON config file, for tasks
   created before runner selection existed. Defaults to `["axe"]`.
 
+## Customising guidance links
+
+Results pages link to each engine's own documentation — Deque University for axe,
+`able.ibm.com` for IBM. The **Guidance links** page, at `/rule-links` and linked from
+the header, lists every rule both engines can report (104 axe, 162 IBM at the versions
+pinned here) with its default link and a field to replace it. Leave a field blank to
+keep the default. Changes take effect immediately on results pages, including for
+results already stored.
+
+The rule lists are generated from the engines themselves — `axe.getRules()` and the
+IBM engine's shipped `help/rules.csv` — so they track whatever versions are installed
+rather than a hardcoded list that would drift.
+
+Overrides are stored as JSON, by default at `data/rule-links.json`, with the path
+settable via the `RULE_LINKS_PATH` environment variable. **In Docker this must point at
+a mounted volume**, or customisations vanish when the container is replaced.
+
+Only `http:` and `https:` URLs are accepted. Anything else is rejected on save rather
+than stored, so a `javascript:` link cannot be injected into a results page.
+
+The page is hidden and its routes are not registered when `readonly` is true. Note that
+this is the same protection the rest of the dashboard has, which is to say none against
+anyone who can reach the URL — see the security note below.
+
 ## Setup
 
 Both repos are needed, cloned as siblings — the webservice's dependency on the

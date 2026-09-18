@@ -39,6 +39,8 @@
     "node": ">=20"
   },
   "dependencies": {
+    "accessibility-checker-engine": "^4.0.0",
+    "axe-core": "^4.10.0",
     "body-parser": "~1.20.4",
     "compression": "~1.8.1",
     "express": "~4.22.1",

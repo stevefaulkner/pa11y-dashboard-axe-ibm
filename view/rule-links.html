@@ -1,0 +1,72 @@
+{{!
+This file is part of Pa11y Dashboard.
+
+Pa11y Dashboard is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+}}
+
+{{#content "title"}}
+	Guidance links
+{{/content}}
+
+<div class="col-md-12">
+
+	<div class="legend">
+		<h1 class="h2 crunch-top">Guidance links</h1>
+		<p class="crunch-bottom">
+			Every rule both test engines can report, with the documentation link shown on results pages.
+			Leave a field blank to use the engine's own link. {{overriddenCount}} of {{totalCount}} rules are currently customised.
+		</p>
+	</div>
+
+	{{#if saved}}
+		<div class="alert alert-success" data-test="saved">
+			Guidance links saved. Results pages will use the new links immediately.
+		</div>
+	{{/if}}
+
+	{{#if error}}
+		<div class="alert alert-danger" data-test="error">
+			{{error}}
+		</div>
+	{{/if}}
+
+	<form action="/rule-links" method="post" data-test="rule-links-form">
+
+		<p>
+			<input type="search" class="form-control" id="rule-filter" data-role="rule-filter" placeholder="Filter by rule name or description" aria-label="Filter rules"/>
+		</p>
+
+		<h2 class="h3">axe-core <span class="badge">{{axeRules.length}}</span></h2>
+		{{> rule-link-table rules=axeRules}}
+
+		<h2 class="h3">IBM Equal Access <span class="badge">{{ibmRules.length}}</span></h2>
+		{{> rule-link-table rules=ibmRules}}
+
+		<button type="submit" class="btn btn-primary">Save guidance links</button>
+		<p class="help-block">Stored in <code class="code">{{storePath}}</code></p>
+
+	</form>
+
+</div>
+
+<script>
+	// Progressive enhancement only: without JavaScript the full list is still
+	// present and editable, just unfiltered.
+	(function() {
+		var filter = document.querySelector('[data-role="rule-filter"]');
+		if (!filter) {
+			return;
+		}
+		var rows = Array.prototype.slice.call(document.querySelectorAll('[data-role="rule-row"]'));
+		filter.addEventListener('input', function() {
+			var term = filter.value.toLowerCase();
+			rows.forEach(function(row) {
+				var haystack = row.getAttribute('data-search') || '';
+				row.style.display = haystack.indexOf(term) === -1 ? 'none' : '';
+			});
+		});
+	}());
+</script>
