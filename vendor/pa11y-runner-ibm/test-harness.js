@@ -6,7 +6,7 @@
  * repository root where lint runs. `__pa11y` is Pa11y's own browser-side global
  * and its name is fixed by Pa11y, not chosen here.
  */
-/* eslint-disable n/no-missing-require, no-underscore-dangle */
+/* eslint-disable no-underscore-dangle */
 
 // Reproduces what Pa11y does inside Chromium: build window.__pa11y from Pa11y's
 // own lib/runner.js, inject the engine, register the stringified runner exactly

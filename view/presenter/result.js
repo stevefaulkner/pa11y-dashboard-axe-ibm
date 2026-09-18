@@ -16,6 +16,7 @@
 
 const ruleLinks = require('../../model/rule-links');
 const {getDefaultSolutions} = require('../../data/rule-catalogue');
+const {buildIssueReport} = require('../../data/bug-report');
 
 const groupBy = require('lodash.groupby');
 const keys = require('lodash.keys');
@@ -24,7 +25,7 @@ const techs = require('../../data/techniques')();
 
 module.exports = presentResult;
 
-function presentResult(result) {
+function presentResult(result, task) {
 
 	// Add additional info
 	result.href = `/${result.task}/${result.id}`;
@@ -81,6 +82,10 @@ function presentResult(result) {
 						groupMessage.code,
 						ibmExtras.helpUrl
 					));
+					groupMessage.bugReport = task ?
+						buildIssueReport(groupMessage, task, result) :
+						null;
+					attachSuppressionFields(groupMessage, task);
 					return groupMessage;
 				}
 
@@ -99,6 +104,10 @@ function presentResult(result) {
 						groupMessage.code,
 						extras.helpUrl
 					));
+					groupMessage.bugReport = task ?
+						buildIssueReport(groupMessage, task, result) :
+						null;
+					attachSuppressionFields(groupMessage, task);
 					return groupMessage;
 				}
 
@@ -116,6 +125,10 @@ function presentResult(result) {
 					return prev;
 				}, []);
 				groupMessage.solutions = applyOverride(groupMessage.solutions);
+				groupMessage.bugReport = task ?
+					buildIssueReport(groupMessage, task, result) :
+					null;
+				attachSuppressionFields(groupMessage, task);
 				return groupMessage;
 			})
 				.sort((currentItem, nextItem) => {
@@ -125,4 +138,25 @@ function presentResult(result) {
 	}
 
 	return result;
+}
+
+
+/**
+ * Copies the values the suppression form needs onto each affected element.
+ * The template would otherwise have to walk back up several block scopes to
+ * reach them, which is brittle: Handlebars counts every block helper, so the
+ * required number of `../` steps changes whenever the markup is restructured.
+ * @param {object} groupMessage An issue grouped by rule.
+ * @param {object} [task] The task being viewed.
+ * @returns {void}
+ */
+function attachSuppressionFields(groupMessage, task) {
+	if (!task || !task.id) {
+		return;
+	}
+	for (const item of groupMessage.items || []) {
+		item.hrefSuppress = `/${task.id}/suppress`;
+		item.suppressCode = groupMessage.code;
+		item.suppressRunner = groupMessage.runner || '';
+	}
 }

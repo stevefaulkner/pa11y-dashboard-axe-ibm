@@ -49,10 +49,10 @@ index 318c1e9..dbb997f 100644
 +	return runners.length ? runners : ['axe'];
 +}
 diff --git a/model/task.js b/model/task.js
-index 8849b78..a0d725e 100644
+index 8849b78..6accded 100644
 --- a/model/task.js
 +++ b/model/task.js
-@@ -99,6 +99,12 @@ module.exports = function(app, callback) {
+@@ -99,6 +99,18 @@ module.exports = function(app, callback) {
  					username: edits.username,
  					password: edits.password
  				};
@@ -62,11 +62,35 @@ index 8849b78..a0d725e 100644
 +				if (edits.ibmPolicy) {
 +					taskEdits.ibmPolicy = edits.ibmPolicy;
 +				}
++				if (edits.suppressions) {
++					taskEdits.suppressions = edits.suppressions;
++				}
++				if (edits.repositoryUrl !== undefined) {
++					taskEdits.repositoryUrl = edits.repositoryUrl;
++				}
  				if (edits.ignore) {
  					taskEdits.ignore = edits.ignore;
  				}
-@@ -175,7 +181,17 @@ module.exports = function(app, callback) {
+@@ -173,9 +185,35 @@ module.exports = function(app, callback) {
+ 					});
+ 			},
  
++			// A suppression matches an issue by rule code and selector, and by
++			// runner when one is recorded. Selectors are how Pa11y identifies a
++			// specific element, so a suppression stops applying if the page
++			// changes enough for the selector to move, which is deliberate: a
++			// genuine false positive on one element should not silently hide a
++			// real problem on another.
++			applySuppressions(issues, suppressions) {
++				if (!Array.isArray(suppressions) || !suppressions.length) {
++					return issues;
++				}
++				return issues.filter(issue => !suppressions.some(suppression =>
++					suppression.code === issue.code &&
++					suppression.selector === issue.selector &&
++					(!suppression.runner || suppression.runner === issue.runner)));
++			},
++
  			runById(id) {
  				return model.getById(id).then(async task => {
 +					// Pa11y forwards only a fixed allowlist of options into the page,
@@ -83,7 +107,23 @@ index 8849b78..a0d725e 100644
  						standard: task.standard,
  						includeWarnings: true,
  						includeNotices: true,
-@@ -231,6 +247,10 @@ module.exports = function(app, callback) {
+@@ -207,6 +245,15 @@ module.exports = function(app, callback) {
+ 					}
+ 					const pa11yResults = await pa11y(task.url, pa11yOptions);
+ 
++					// Issues the user has marked as not applicable or as false
++					// positives are dropped before the result is stored, so that
++					// counts and trend graphs reflect the suppression from the next
++					// run onwards. Existing results are left untouched.
++					pa11yResults.issues = model.applySuppressions(
++						pa11yResults.issues,
++						task.suppressions
++					);
++
+ 					const results = app.model.result.convertPa11y2Results(pa11yResults);
+ 					results.task = task.id;
+ 					results.ignore = task.ignore;
+@@ -231,6 +278,12 @@ module.exports = function(app, callback) {
  					timeout: (task.timeout ? parseInt(task.timeout, 10) : 30000),
  					wait: (task.wait ? parseInt(task.wait, 10) : 0),
  					standard: task.standard,
@@ -91,6 +131,8 @@ index 8849b78..a0d725e 100644
 +						task.runners :
 +						app.config.defaultRunners),
 +					ibmPolicy: task.ibmPolicy || 'IBM_Accessibility',
++					suppressions: task.suppressions || [],
++					repositoryUrl: task.repositoryUrl || '',
  					ignore: task.ignore || [],
  					actions: task.actions || []
  				};
@@ -109,13 +151,21 @@ index 2a2a1bb..74d2447 100644
    "devDependencies": {
      "eslint": "^9.39.1",
 diff --git a/route/task.js b/route/task.js
-index 02f84a3..71140ae 100644
+index 02f84a3..6ba8435 100644
 --- a/route/task.js
 +++ b/route/task.js
-@@ -84,6 +84,14 @@ module.exports = function({model, server}) {
+@@ -84,6 +84,22 @@ module.exports = function({model, server}) {
  					name: Joi.string().required(),
  					timeout: Joi.number().integer(),
  					wait: Joi.number().integer(),
++					suppressions: Joi.array().items(Joi.object({
++						runner: Joi.string().valid('axe', 'ibm').allow(''),
++						code: Joi.string().required(),
++						selector: Joi.string().allow('').required(),
++						note: Joi.string().allow(''),
++						date: Joi.string().allow('')
++					})),
++					repositoryUrl: Joi.string().allow(''),
 +					runners: Joi.array().items(Joi.string().valid('axe', 'ibm')).min(1),
 +					ibmPolicy: Joi.string().valid(
 +						'IBM_Accessibility',
@@ -128,13 +178,21 @@ index 02f84a3..71140ae 100644
  					actions: Joi.array().items(Joi.string()),
  					comment: Joi.string(),
 diff --git a/route/tasks.js b/route/tasks.js
-index b0b071a..e046bee 100644
+index b0b071a..d21a055 100644
 --- a/route/tasks.js
 +++ b/route/tasks.js
-@@ -97,6 +97,14 @@ module.exports = function(app) {
+@@ -97,6 +97,22 @@ module.exports = function(app) {
  						'WCAG2AA',
  						'WCAG2AAA'
  					),
++					suppressions: Joi.array().items(Joi.object({
++						runner: Joi.string().valid('axe', 'ibm').allow(''),
++						code: Joi.string().required(),
++						selector: Joi.string().allow('').required(),
++						note: Joi.string().allow(''),
++						date: Joi.string().allow('')
++					})),
++					repositoryUrl: Joi.string().allow(''),
 +					runners: Joi.array().items(Joi.string().valid('axe', 'ibm')).min(1),
 +					ibmPolicy: Joi.string().valid(
 +						'IBM_Accessibility',

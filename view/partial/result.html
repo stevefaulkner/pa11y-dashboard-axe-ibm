@@ -135,6 +135,15 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 									</ul>
 								{{/if}}
 
+								{{#if bugReport}}
+									<div class="subtitle">Report this issue:</div>
+									<p>
+										<button type="button" class="btn btn-default btn-xs" data-role="copy-issue" data-issue="{{bugReport.markdown}}">Copy for tracker</button>
+										{{#if bugReport.tracker}}
+											<a class="btn btn-default btn-xs" href="{{{bugReport.tracker.url}}}" rel="noreferrer noopener" target="_blank">Open {{bugReport.tracker.name}} issue</a>
+										{{/if}}
+									</p>
+								{{/if}}
 								{{#if items.length}}
 									<div class="subtitle">Selectors:</div>
 									<ul class="list-unstyled selectors-list">
@@ -143,6 +152,14 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 												<span title="Context" data-role="context-popover" data-toggle="popover" data-content="{{context}}">
 													<code class="code">{{selector}}</code>
 												</span>
+												{{#if hrefSuppress}}
+													<form class="ignore-form" action="{{hrefSuppress}}" method="post">
+														<input type="hidden" name="code" value="{{suppressCode}}"/>
+														<input type="hidden" name="runner" value="{{suppressRunner}}"/>
+														<input type="hidden" name="selector" value="{{selector}}"/>
+														<button type="submit" class="btn btn-link btn-xs" title="Exclude this element from future runs">Not applicable</button>
+													</form>
+												{{/if}}
 											</li>
 										{{/each}}
 									</ul>
@@ -205,6 +222,15 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 									</ul>
 								{{/if}}
 
+								{{#if bugReport}}
+									<div class="subtitle">Report this issue:</div>
+									<p>
+										<button type="button" class="btn btn-default btn-xs" data-role="copy-issue" data-issue="{{bugReport.markdown}}">Copy for tracker</button>
+										{{#if bugReport.tracker}}
+											<a class="btn btn-default btn-xs" href="{{{bugReport.tracker.url}}}" rel="noreferrer noopener" target="_blank">Open {{bugReport.tracker.name}} issue</a>
+										{{/if}}
+									</p>
+								{{/if}}
 								{{#if items.length}}
 									<div class="subtitle">Selectors:</div>
 									<ul class="list-unstyled selectors-list">
@@ -213,6 +239,14 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 												<span title="Context" data-role="context-popover" data-toggle="popover" data-content="{{context}}">
 													<code class="code">{{selector}}</code>
 												</span>
+												{{#if hrefSuppress}}
+													<form class="ignore-form" action="{{hrefSuppress}}" method="post">
+														<input type="hidden" name="code" value="{{suppressCode}}"/>
+														<input type="hidden" name="runner" value="{{suppressRunner}}"/>
+														<input type="hidden" name="selector" value="{{selector}}"/>
+														<button type="submit" class="btn btn-link btn-xs" title="Exclude this element from future runs">Not applicable</button>
+													</form>
+												{{/if}}
 											</li>
 										{{/each}}
 									</ul>
@@ -275,6 +309,15 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 									</ul>
 								{{/if}}
 
+								{{#if bugReport}}
+									<div class="subtitle">Report this issue:</div>
+									<p>
+										<button type="button" class="btn btn-default btn-xs" data-role="copy-issue" data-issue="{{bugReport.markdown}}">Copy for tracker</button>
+										{{#if bugReport.tracker}}
+											<a class="btn btn-default btn-xs" href="{{{bugReport.tracker.url}}}" rel="noreferrer noopener" target="_blank">Open {{bugReport.tracker.name}} issue</a>
+										{{/if}}
+									</p>
+								{{/if}}
 								{{#if items.length}}
 									<div class="subtitle">Selectors:</div>
 									<ul class="list-unstyled selectors-list">
@@ -283,6 +326,14 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 												<span title="Context" data-role="context-popover" data-toggle="popover" data-content="{{context}}">
 													<code class="code">{{selector}}</code>
 												</span>
+												{{#if hrefSuppress}}
+													<form class="ignore-form" action="{{hrefSuppress}}" method="post">
+														<input type="hidden" name="code" value="{{suppressCode}}"/>
+														<input type="hidden" name="runner" value="{{suppressRunner}}"/>
+														<input type="hidden" name="selector" value="{{selector}}"/>
+														<button type="submit" class="btn btn-link btn-xs" title="Exclude this element from future runs">Not applicable</button>
+													</form>
+												{{/if}}
 											</li>
 										{{/each}}
 									</ul>
@@ -337,3 +388,37 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 		</div>
 	</div>	
 </section>
+
+<script>
+	// Copies an issue to the clipboard as Markdown, for pasting into a tracker.
+	(function() {
+		document.addEventListener('click', function(event) {
+			var button = event.target.closest && event.target.closest('[data-role="copy-issue"]');
+			if (!button) {
+				return;
+			}
+			var text = button.getAttribute('data-issue') || '';
+			var done = function() {
+				var original = button.textContent;
+				button.textContent = 'Copied';
+				setTimeout(function() {
+					button.textContent = original;
+				}, 2000);
+			};
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(done);
+				return;
+			}
+			var area = document.createElement('textarea');
+			area.value = text;
+			document.body.appendChild(area);
+			area.select();
+			try {
+				document.execCommand('copy');
+				done();
+			} finally {
+				document.body.removeChild(area);
+			}
+		});
+	}());
+</script>

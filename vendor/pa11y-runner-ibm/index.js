@@ -8,7 +8,7 @@
  * Accessibility-checker-engine is a dependency of this package, not of the host
  * application, so it is not resolvable from the repository root where lint runs.
  */
-/* eslint-disable-next-line n/no-missing-require */
+
 const aceScriptPath = require.resolve('accessibility-checker-engine/ace.js');
 
 /**

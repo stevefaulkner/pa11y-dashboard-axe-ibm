@@ -37,6 +37,8 @@ function presentTask(task) {
 	task.hrefEdit = `/${task.id}/edit`;
 	task.hrefIgnore = `/${task.id}/ignore`;
 	task.hrefUnignore = `/${task.id}/unignore`;
+	task.hrefSuppress = `/${task.id}/suppress`;
+	task.hrefUnsuppress = `/${task.id}/unsuppress`;
 
 	// Enhance the ignored rules
 	task.ignore = presentIgnoreRules(task.ignore);

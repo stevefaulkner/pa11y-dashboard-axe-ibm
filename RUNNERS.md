@@ -86,6 +86,32 @@ The page is hidden and its routes are not registered when `readonly` is true. No
 this is the same protection the rest of the dashboard has, which is to say none against
 anyone who can reach the URL — see the security note below.
 
+## Marking issues as not applicable
+
+Each affected element on a result page has a **Not applicable** button. It records a
+suppression on the task — rule code, selector and runner — and the webservice drops
+matching issues from the next run before the result is stored, so counts and trend
+graphs reflect it going forward. Existing results are left untouched.
+
+This is deliberately narrower than the existing "Ignore rule" button, which silences a
+rule across the whole URL. A suppression applies to one element, so a genuine false
+positive on one component does not hide a real failure elsewhere on the page.
+
+The tradeoff: a suppression stops applying if the page changes enough that the selector
+moves. That is the intended behaviour — the issue reappears for review rather than
+staying hidden — but it does mean heavily dynamic pages may need re-suppressing.
+
+## Sending issues to a bug tracker
+
+Every issue on a result page offers **Copy for tracker**, which puts a Markdown report
+on the clipboard: page URL, rule, impact, message, affected selectors with their HTML
+context, and the guidance links.
+
+Set a **Repository URL** on the task (GitHub or GitLab) and an **Open issue** button
+appears alongside, linking to that repository's new-issue form with the title and body
+prefilled. Other trackers show only the copy button. Bodies are capped at 6000
+characters, since an over-long prefilled URL is rejected.
+
 ## Setup
 
 Both repos are needed, cloned as siblings — the webservice's dependency on the

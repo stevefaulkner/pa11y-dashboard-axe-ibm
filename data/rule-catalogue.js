@@ -44,7 +44,7 @@ function toReferences(numbers) {
 }
 
 /**
- * axe tags encode success criteria as 'wcag' followed by digits, where the
+ * Axe tags encode success criteria as 'wcag' followed by digits, where the
  * first digit is the principle, the second the guideline and the remainder
  * the criterion: wcag111 is 1.1.1 and wcag1410 is 1.4.10. Level tags such as
  * 'wcag2a' and category tags such as 'cat.forms' do not match.
@@ -80,7 +80,7 @@ function getAxeRules() {
 	try {
 		axe = require('axe-core');
 	} catch {
-		// axe-core is a dependency, but a missing install should degrade to an
+		// Axe-core is a dependency, but a missing install should degrade to an
 		// empty section rather than taking the whole page down.
 		return [];
 	}

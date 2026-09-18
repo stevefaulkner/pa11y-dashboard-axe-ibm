@@ -96,6 +96,7 @@ function createNewTask({body}, actions, headers) {
 		standard: body.standard,
 		runners: parseRunners(body.runners),
 		ibmPolicy: body.ibmPolicy || undefined,
+		repositoryUrl: body.repositoryUrl || undefined,
 		ignore: body.ignore || [],
 		timeout: body.timeout || undefined,
 		wait: body.wait || undefined,

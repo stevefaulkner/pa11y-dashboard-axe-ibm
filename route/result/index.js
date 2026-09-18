@@ -32,7 +32,7 @@ module.exports = function resultIndex(app) {
 					}
 					response.render('result', {
 						task: presentTask(task),
-						mainResult: presentResult(result),
+						mainResult: presentResult(result, task),
 						isResultPage: true
 					});
 				});

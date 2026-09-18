@@ -103,6 +103,16 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 
 	<div class="form-group clearfix">
 		<div class="row">
+			<div class="col-md-6 col-sm-6 col-xs-12">
+				<label class="control-label" for="new-task-repository-url">Repository URL (optional)</label>
+				<input class="form-control" type="url" id="new-task-repository-url" name="repositoryUrl" value="{{task.repositoryUrl}}" placeholder="https://github.com/your-org/your-repo"/>
+				<p class="help-block">A GitHub or GitLab repository. Results then offer a prefilled "open issue" link.</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="form-group clearfix">
+		<div class="row">
 			<div class="col-md-4 col-sm-4 col-xs-6">
 				<label class="control-label" for="new-task-timeout">Timeout (milliseconds)</label>
 				<input class="form-control" id="new-task-timeout" type="text" placeholder="E.g. 30000" name="timeout" value="{{task.timeout}}"/>

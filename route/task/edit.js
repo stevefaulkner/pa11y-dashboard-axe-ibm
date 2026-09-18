@@ -59,6 +59,7 @@ module.exports = function edit(app) {
 			request.body.ignore = request.body.ignore || [];
 			request.body.runners = normaliseRunners(request.body.runners);
 			request.body.ibmPolicy = request.body.ibmPolicy || undefined;
+			request.body.repositoryUrl = request.body.repositoryUrl || '';
 			request.body.timeout = request.body.timeout || undefined;
 			request.body.wait = request.body.wait || undefined;
 
