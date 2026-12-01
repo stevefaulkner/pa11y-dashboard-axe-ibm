@@ -67,9 +67,12 @@ function presentTask(task) {
 		}).join('\n');
 	}
 
-	// Present the last result if present
+	// Present the last result if present. The task is passed through so that
+	// its issues carry the suppression form values and bug report, exactly as
+	// they do on an individual result page; without it the task page renders
+	// issues with no actions on them.
 	if (task.last_result) {
-		task.lastResult = presentResult(task.last_result);
+		task.lastResult = presentResult(task.last_result, task);
 		delete task.last_result;
 	}
 
