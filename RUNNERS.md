@@ -98,6 +98,9 @@ This is deliberately narrower than the existing "Ignore rule" button, which sile
 rule across the whole URL. A suppression applies to one element, so a genuine false
 positive on one component does not hide a real failure elsewhere on the page.
 
+Suppressions for a URL are listed on its task page under "Issues marked not
+applicable", each with a Remove button that brings the issue back on the next run.
+
 The tradeoff: a suppression stops applying if the page changes enough that the selector
 moves. That is the intended behaviour — the issue reappears for review rather than
 staying hidden — but it does mean heavily dynamic pages may need re-suppressing.

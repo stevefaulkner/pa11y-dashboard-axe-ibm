@@ -78,6 +78,54 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 
 {{/if}}
 
+{{#if task.suppressionCount}}
+	<div class="col-md-12">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<h2 class="h4 crunch">Issues marked not applicable ( {{task.suppressionCount}} )</h2>
+			</div>
+			<div class="panel-body">
+				<p class="help-block crunch-top">
+					These are excluded from this URL's results each time it runs. Removing one brings it back on the next run.
+				</p>
+				<div class="table-responsive">
+					<table class="table table-striped">
+						<thead>
+							<tr>
+								<th scope="col">Rule</th>
+								<th scope="col">Element</th>
+								<th scope="col">Marked</th>
+								{{^readonly}}<th scope="col"><span class="sr-only">Actions</span></th>{{/readonly}}
+							</tr>
+						</thead>
+						<tbody>
+							{{#each task.suppressions}}
+								<tr>
+									<th scope="row">
+										<code class="code">{{code}}</code>
+										{{#if runner}}<span class="label label-default">{{runner}}</span>{{/if}}
+										{{#if note}}<span class="help-block">{{note}}</span>{{/if}}
+									</th>
+									<td><code class="code">{{selector}}</code></td>
+									<td>{{date}}</td>
+									{{^readonly}}
+										<td>
+											<form action="{{hrefUnsuppress}}" method="post">
+												<input type="hidden" name="index" value="{{index}}"/>
+												<button type="submit" class="btn btn-link btn-xs">Remove</button>
+											</form>
+										</td>
+									{{/readonly}}
+								</tr>
+							{{/each}}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+{{/if}}
+
 {{#if mainResult}}
 	{{> result}}
 {{else}}

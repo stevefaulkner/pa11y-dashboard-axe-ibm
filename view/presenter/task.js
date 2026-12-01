@@ -60,6 +60,19 @@ function presentTask(task) {
 		task.ibmPolicySelected[policy] = (task.ibmPolicy === policy);
 	}
 
+	// Suppressed issues, numbered so that the remove form can identify one
+	// without needing a stable id on the record itself.
+	task.suppressions = (task.suppressions || []).map((suppression, index) => ({
+		index,
+		runner: suppression.runner || '',
+		code: suppression.code,
+		selector: suppression.selector,
+		note: suppression.note || '',
+		date: suppression.date ? String(suppression.date).slice(0, 10) : '',
+		hrefUnsuppress: `/${task.id}/unsuppress`
+	}));
+	task.suppressionCount = task.suppressions.length;
+
 	// Change headers to a string format
 	if (task.headers && typeof task.headers === 'object') {
 		task.headers = Object.keys(task.headers).map(header => {
