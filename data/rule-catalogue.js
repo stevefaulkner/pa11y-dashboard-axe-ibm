@@ -216,8 +216,9 @@ function findRule(runner, code) {
 
 /**
  * The reference links shown for an issue: the W3C Understanding document for
- * each mapped success criterion, followed by the engine's own documentation.
- * Rules with no mapped criterion fall back to the engine link alone.
+ * each mapped success criterion. Only when a rule maps to no criterion does
+ * the engine's own documentation stand in, so that such issues still carry
+ * guidance.
  * @param {string} runner The runner that produced the issue.
  * @param {string} code The rule code.
  * @param {string} [engineUrl] A help URL reported with the issue itself,
@@ -230,6 +231,15 @@ function getDefaultSolutions(runner, code, engineUrl) {
 		title: `Understanding ${reference.number} ${reference.title}${reference.level ? ` (Level ${reference.level})` : ''}`,
 		url: reference.understandingUrl
 	}));
+
+	// The engine's own documentation is shown only when the rule maps to no
+	// success criterion, which is the case for axe's best-practice rules and
+	// for IBM rules carrying no WCAG requirement. Those issues would otherwise
+	// be left with no guidance at all. Everywhere else the W3C reference
+	// stands alone.
+	if (solutions.length) {
+		return solutions;
+	}
 
 	const fallback = engineUrl || (rule && rule.engineUrl);
 	if (fallback) {

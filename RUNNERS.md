@@ -51,10 +51,11 @@ written here.
 ## Customising guidance links
 
 Results pages link to the W3C's **Understanding WCAG 2.2** document for each success
-criterion a rule maps to, followed by the engine's own rule page as a secondary
-reference. 230 of the 266 rules map to a criterion; the remainder — axe's
-best-practice rules and IBM rules with no WCAG requirement — show only the engine
-link, since there is no W3C page to point at.
+criterion a rule maps to, and nothing else. 230 of the 266 rules map to a criterion.
+The remaining 36 — axe's best-practice rules and IBM rules with no WCAG requirement —
+fall back to the engine's own page, because there is no W3C document to point at and
+the alternative is an issue with no guidance at all. Vendor documentation appears
+nowhere else.
 
 The mapping is derived, not hardcoded. axe encodes criteria in its rule tags
 (`wcag111` is 1.1.1, `wcag1410` is 1.4.10) and the IBM engine lists them in a WCAG
