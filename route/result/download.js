@@ -16,6 +16,41 @@
 
 const moment = require('moment');
 
+const {getDefaultSolutions} = require('../../data/rule-catalogue');
+const ruleLinks = require('../../model/rule-links');
+
+// Pa11y's axe runner builds its message as "<help> (<helpUrl>)", so the vendor
+// URL is inside the message text itself rather than only in runnerExtras.
+const TRAILING_URL = /\s*\(https?:\/\/[^\s)]+\)\s*$/;
+
+/**
+ * The message without the vendor URL the engine appended to it.
+ * @param {object} issue A stored issue.
+ * @returns {string} The cleaned message.
+ */
+function cleanMessage(issue) {
+	const extras = issue.runnerExtras || {};
+	const message = extras.help || issue.message || '';
+	return message.replace(TRAILING_URL, '').trim();
+}
+
+/**
+ * The guidance URLs shown for an issue, honouring any override set on the
+ * Guidance links page. Exports carry the same links as the interface.
+ * @param {object} issue A stored issue.
+ * @returns {string} Space-separated URLs.
+ */
+function guidanceUrls(issue) {
+	const runner = issue.runner || 'htmlcs';
+	const override = ruleLinks.getOverride(runner, issue.code);
+	if (override) {
+		return override;
+	}
+	return getDefaultSolutions(runner, issue.code)
+		.map(solution => solution.url)
+		.join(' ');
+}
+
 module.exports = function download(app) {
 	function getTaskAndResult(request, response, next) {
 		app.webservice.task(request.params.id).get({}, (error, task) => {
@@ -56,14 +91,18 @@ module.exports = function download(app) {
 	app.express.get('/:id/:rid.csv', getTaskAndResult, (request, response) => {
 		const {task} = response.locals;
 		const {result} = response.locals;
-		const rows = ['"code","message","type","context","selector"'];
+		const rows = ['"code","runner","message","type","impact","context","selector","guidance"'];
 		result.results.forEach(msg => {
+			const extras = msg.runnerExtras || {};
 			rows.push([
 				JSON.stringify(msg.code),
-				JSON.stringify(msg.message),
+				JSON.stringify(msg.runner || ''),
+				JSON.stringify(cleanMessage(msg)),
 				JSON.stringify(msg.type),
+				JSON.stringify(extras.impact || extras.level || ''),
 				JSON.stringify(msg.context),
-				JSON.stringify(msg.selector)
+				JSON.stringify(msg.selector),
+				JSON.stringify(guidanceUrls(msg))
 			].join(','));
 		});
 		response.attachment(getDownloadFileName(task, result, 'csv'));
@@ -77,6 +116,21 @@ module.exports = function download(app) {
 		delete task.id;
 		delete result.id;
 		result.task = task;
+
+		// Replace the engine's own help links with the guidance the dashboard
+		// shows, so an export carries no vendor documentation either.
+		result.results = (result.results || []).map(issue => {
+			const extras = {...issue.runnerExtras};
+			delete extras.helpUrl;
+			delete extras.help;
+			return {
+				...issue,
+				message: cleanMessage(issue),
+				runnerExtras: extras,
+				guidance: getDefaultSolutions(issue.runner || 'htmlcs', issue.code)
+			};
+		});
+
 		response.send(result);
 	});
 };

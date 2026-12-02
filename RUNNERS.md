@@ -92,6 +92,11 @@ The page is hidden and its routes are not registered when `readonly` is true. No
 this is the same protection the rest of the dashboard has, which is to say none against
 anyone who can reach the URL — see the security note below.
 
+CSV and JSON exports carry the same guidance links as the interface, with the engine's
+own URLs removed. Pa11y's axe runner builds its message as "<help> (<helpUrl>)", so the
+vendor URL sits inside the message text and is stripped there too. The CSV gained
+runner, impact and guidance columns.
+
 ## Marking issues as not applicable
 
 Each affected element has a **Not applicable** button with an optional reason field
