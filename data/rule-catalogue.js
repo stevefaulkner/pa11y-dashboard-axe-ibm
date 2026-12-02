@@ -38,7 +38,11 @@ function toReferences(numbers) {
 				slug: criterion.slug,
 				title: criterion.title,
 				level: criterion.level,
-				understandingUrl: UNDERSTANDING_BASE + criterion.slug
+				understandingUrl: UNDERSTANDING_BASE + criterion.slug,
+				// Each Understanding page carries a Techniques section listing the
+				// sufficient techniques, advisory techniques and failures for that
+				// criterion. The anchor is published as part of the page.
+				techniquesUrl: `${UNDERSTANDING_BASE + criterion.slug}#techniques`
 			};
 		});
 }
@@ -221,36 +225,35 @@ function findRule(runner, code) {
  * guidance.
  * @param {string} runner The runner that produced the issue.
  * @param {string} code The rule code.
- * @param {string} [engineUrl] A help URL reported with the issue itself,
- *   preferred over the catalogue's because it may be deep-linked.
  * @returns {Array<object>} Solution links for the results view.
  */
-function getDefaultSolutions(runner, code, engineUrl) {
+function getDefaultSolutions(runner, code) {
 	const rule = findRule(runner, code);
-	const solutions = (rule ? rule.references : []).map(reference => ({
-		title: `Understanding ${reference.number} ${reference.title}${reference.level ? ` (Level ${reference.level})` : ''}`,
-		url: reference.understandingUrl
-	}));
+	const solutions = [];
+	for (const reference of (rule ? rule.references : [])) {
+		const level = reference.level ? ` (Level ${reference.level})` : '';
+		solutions.push({
+			title: `Understanding ${reference.number} ${reference.title}${level}`,
+			url: reference.understandingUrl
+		});
+		solutions.push({
+			title: `Techniques for ${reference.number} ${reference.title}`,
+			url: reference.techniquesUrl
+		});
+	}
 
-	// The engine's own documentation is shown only when the rule maps to no
-	// success criterion, which is the case for axe's best-practice rules and
-	// for IBM rules carrying no WCAG requirement. Those issues would otherwise
-	// be left with no guidance at all. Everywhere else the W3C reference
-	// stands alone.
 	if (solutions.length) {
 		return solutions;
 	}
 
-	const fallback = engineUrl || (rule && rule.engineUrl);
-	if (fallback) {
-		solutions.push({
-			title: runner === 'ibm' ?
-				`Rule reference: ${code} (IBM Equal Access)` :
-				`Rule reference: ${code} (Deque University)`,
-			url: fallback
-		});
-	}
-	return solutions;
+	// Rules that map to no success criterion — axe's best-practice rules and
+	// IBM rules whose requirement is 'ARIA' or 'HTML' rather than a criterion —
+	// have no technique to point at, because techniques are defined per
+	// criterion. They get the Techniques index rather than a vendor page.
+	return [{
+		title: 'Browse WCAG 2.2 Techniques',
+		url: TECHNIQUES_BASE
+	}];
 }
 
 module.exports.findRule = findRule;

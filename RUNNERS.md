@@ -52,10 +52,15 @@ written here.
 
 Results pages link to the W3C's **Understanding WCAG 2.2** document for each success
 criterion a rule maps to, and nothing else. 230 of the 266 rules map to a criterion.
-The remaining 36 — axe's best-practice rules and IBM rules with no WCAG requirement —
-fall back to the engine's own page, because there is no W3C document to point at and
-the alternative is an issue with no guidance at all. Vendor documentation appears
-nowhere else.
+Each criterion contributes two links: its Understanding document and that document's
+Techniques section, which lists the sufficient techniques, advisory techniques and
+failures for the criterion.
+
+The remaining 36 — axe's best-practice rules, and IBM rules whose requirement is
+recorded as 'ARIA' or 'HTML' rather than a criterion — link to the WCAG 2.2 Techniques
+index. Techniques are defined per success criterion, so a rule that maps to no
+criterion has no specific technique to point at. No vendor documentation is linked
+anywhere; use the Guidance links page to give these rules a better destination.
 
 The mapping is derived, not hardcoded. axe encodes criteria in its rule tags
 (`wcag111` is 1.1.1, `wcag1410` is 1.4.10) and the IBM engine lists them in a WCAG
@@ -89,7 +94,9 @@ anyone who can reach the URL — see the security note below.
 
 ## Marking issues as not applicable
 
-Each affected element on a result page has a **Not applicable** button. It records a
+Each affected element has a **Not applicable** button with an optional reason field
+beside it. A reason is worth writing — it shows in the suppressions list later, where
+"brand colour, signed off by design" reads far better than a bare selector. It records a
 suppression on the task — rule code, selector and runner — and the webservice drops
 matching issues from the next run before the result is stored, so counts and trend
 graphs reflect it going forward. Existing results are left untouched.

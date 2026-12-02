@@ -157,6 +157,8 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 														<input type="hidden" name="code" value="{{suppressCode}}"/>
 														<input type="hidden" name="runner" value="{{suppressRunner}}"/>
 														<input type="hidden" name="selector" value="{{selector}}"/>
+														<label class="sr-only" for="note-{{suppressCode}}-{{@index}}">Reason this is not applicable</label>
+														<input class="form-control input-sm suppress-note" type="text" id="note-{{suppressCode}}-{{@index}}" name="note" maxlength="200" placeholder="Reason (optional)"/>
 														<button type="submit" class="btn btn-link btn-xs" title="Exclude this element from future runs">Not applicable</button>
 													</form>
 												{{/if}}
@@ -244,6 +246,8 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 														<input type="hidden" name="code" value="{{suppressCode}}"/>
 														<input type="hidden" name="runner" value="{{suppressRunner}}"/>
 														<input type="hidden" name="selector" value="{{selector}}"/>
+														<label class="sr-only" for="note-{{suppressCode}}-{{@index}}">Reason this is not applicable</label>
+														<input class="form-control input-sm suppress-note" type="text" id="note-{{suppressCode}}-{{@index}}" name="note" maxlength="200" placeholder="Reason (optional)"/>
 														<button type="submit" class="btn btn-link btn-xs" title="Exclude this element from future runs">Not applicable</button>
 													</form>
 												{{/if}}
@@ -331,6 +335,8 @@ along with Pa11y Dashboard.  If not, see <http://www.gnu.org/licenses/>.
 														<input type="hidden" name="code" value="{{suppressCode}}"/>
 														<input type="hidden" name="runner" value="{{suppressRunner}}"/>
 														<input type="hidden" name="selector" value="{{selector}}"/>
+														<label class="sr-only" for="note-{{suppressCode}}-{{@index}}">Reason this is not applicable</label>
+														<input class="form-control input-sm suppress-note" type="text" id="note-{{suppressCode}}-{{@index}}" name="note" maxlength="200" placeholder="Reason (optional)"/>
 														<button type="submit" class="btn btn-link btn-xs" title="Exclude this element from future runs">Not applicable</button>
 													</form>
 												{{/if}}
